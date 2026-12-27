@@ -1,6 +1,6 @@
 """Data and risk rules for the Pakistan flood risk app. No Streamlit code in here."""
 from __future__ import annotations
-import csv, gzip, json, math, re, time
+import base64, csv, gzip, json, math, re, time, zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import requests
@@ -18,6 +18,25 @@ OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 OPEN_METEO_FLOOD = "https://flood-api.open-meteo.com/v1/flood"
 FFD_URL = "https://ffd.pmd.gov.pk/"
 PMD_URL = "https://www.pmd.gov.pk/en/"
+
+
+
+def unpack_data():
+    """If the data folder is missing or incomplete, make it from data_pack.py."""
+    try:
+        from data_pack import PACK
+    except ImportError:
+        return
+    DATA.mkdir(parents=True, exist_ok=True)
+    for name, text in PACK.items():
+        p = DATA / name
+        if not p.exists() or p.stat().st_size == 0:
+            tmp = p.with_name(name + ".tmp")
+            tmp.write_bytes(zlib.decompress(base64.b85decode("".join(text.split()))))
+            tmp.replace(p)
+
+
+unpack_data()
 
 DAYS = 5
 SNOW_BELOW_C = 1.0            # at or below this daily mean temperature it falls as snow
@@ -301,6 +320,8 @@ def build(now=None):
     dates = [(today + timedelta(days=k)).isoformat() for k in range(DAYS)]
     points, rivers, model = read_csv("points.csv"), read_csv("river_points.csv"), load_model()
     cells = [dict(cell=c, lat=m["lat"], lon=m["lon"]) for c, m in model["cells"].items()] if model else []
+    if not points:
+        raise RuntimeError("The data folder is missing. Upload data_pack.py next to app.py.")
     status = {}
 
     def attempt(key, fn):
@@ -400,8 +421,9 @@ def save(res):
 
 def load():
     try:
-        return json.loads(LATEST.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        res = json.loads(LATEST.read_text(encoding="utf-8"))
+        return res if len(res["districts"]) == len({p["district"] for p in read_csv("points.csv")}) else None
+    except (OSError, ValueError, KeyError):
         return None
 
 

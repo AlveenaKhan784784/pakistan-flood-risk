@@ -93,8 +93,11 @@ if res is None:
     st.stop()
 
 names = places()
+if not names or not res["districts"]:
+    st.error("The app's data files are missing. Upload data_pack.py next to app.py, then reboot the app.")
+    st.stop()
 labels = sorted(names, key=lambda x: ("(town" in x, x))
-pick = st.selectbox("Search your district or town", labels, index=labels.index("Rawalpindi"),
+pick = st.selectbox("Search your district or town", labels, index=labels.index("Rawalpindi") if "Rawalpindi" in labels else 0,
                     help="Click, then start typing a name.")
 name = names[pick]
 d = res["districts"][name]
