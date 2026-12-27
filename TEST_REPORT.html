@@ -1,0 +1,66 @@
+<meta charset='utf-8'><title>Flood app test report</title><style>body{font:16px sans-serif;max-width:860px;margin:30px auto;padding:0 14px}table{border-collapse:collapse;margin:10px 0 24px}td{border:1px solid #bbb;padding:6px 10px}</style>
+<h1>Does the flood app catch real floods?</h1>
+<h2>Test A: flood events kept out of training (2007-2018)</h2><table><tr><td></td><td>Heavy-rain rule only</td><td>Rule + model</td></tr><tr><td>Flooded cases caught</td><td>34%</td><td>81%</td></tr><tr><td>Ordinary weeks wrongly flagged</td><td>3%</td><td>11%</td></tr></table>
+<h2>Test B: 58 real district floods, 2020-2026</h2><p>Caught 43 (High: 31). Ordinary 5-day monsoon periods wrongly flagged: 16%. This test uses the rain that really fell.</p><table><tr><td>Flood</td><td>District</td><td>Dates</td><td>App would show</td></tr>
+<tr><td>Sindh rain floods 2020</td><td>Mirpurkhas</td><td>24 Aug 2020 to 27 Aug 2020</td><td>High</td></tr>
+<tr><td>Sindh rain floods 2020</td><td>Badin</td><td>24 Aug 2020 to 27 Aug 2020</td><td>High</td></tr>
+<tr><td>Sindh rain floods 2020</td><td>Umerkot</td><td>24 Aug 2020 to 27 Aug 2020</td><td>High</td></tr>
+<tr><td>Sindh rain floods 2020</td><td>Sanghar</td><td>24 Aug 2020 to 27 Aug 2020</td><td>High</td></tr>
+<tr><td>Sindh rain floods 2020</td><td>Thatta</td><td>24 Aug 2020 to 27 Aug 2020</td><td>High</td></tr>
+<tr><td>Karachi floods 2020</td><td>Karachi</td><td>24 Aug 2020 to 27 Aug 2020</td><td>High</td></tr>
+<tr><td>Balochistan flash floods 2022</td><td>Lasbela</td><td>25 Jul 2022 to 28 Jul 2022</td><td>High</td></tr>
+<tr><td>Balochistan flash floods 2022</td><td>Jhal Magsi</td><td>25 Jul 2022 to 28 Jul 2022</td><td>High</td></tr>
+<tr><td>Balochistan flash floods 2022</td><td>Khuzdar</td><td>25 Jul 2022 to 28 Jul 2022</td><td>High</td></tr>
+<tr><td>Balochistan flash floods 2022</td><td>Kech</td><td>25 Jul 2022 to 28 Jul 2022</td><td>Watch</td></tr>
+<tr><td>Koh-e-Suleman hill torrents 2022</td><td>Rajanpur</td><td>13 Aug 2022 to 20 Aug 2022</td><td>High</td></tr>
+<tr><td>Koh-e-Suleman hill torrents 2022</td><td>Dera Ghazi Khan</td><td>13 Aug 2022 to 20 Aug 2022</td><td>High</td></tr>
+<tr><td>Sindh super floods 2022</td><td>Dadu</td><td>17 Aug 2022 to 23 Aug 2022</td><td>High</td></tr>
+<tr><td>Sindh super floods 2022</td><td>Khairpur</td><td>17 Aug 2022 to 23 Aug 2022</td><td>High</td></tr>
+<tr><td>Sindh super floods 2022</td><td>Jamshoro</td><td>17 Aug 2022 to 23 Aug 2022</td><td>High</td></tr>
+<tr><td>Sindh super floods 2022</td><td>Tando Allahyar</td><td>17 Aug 2022 to 23 Aug 2022</td><td>High</td></tr>
+<tr><td>Kabul River at Nowshera 2022</td><td>Nowshera</td><td>26 Aug 2022 to 28 Aug 2022</td><td>High</td></tr>
+<tr><td>Sutlej River floods 2023</td><td>Kasur</td><td>20 Aug 2023 to 23 Aug 2023</td><td>Low (missed)</td></tr>
+<tr><td>Sutlej River floods 2023</td><td>Okara</td><td>20 Aug 2023 to 23 Aug 2023</td><td>Low (missed)</td></tr>
+<tr><td>Sutlej River floods 2023</td><td>Pakpattan</td><td>20 Aug 2023 to 23 Aug 2023</td><td>Low (missed)</td></tr>
+<tr><td>Sutlej River floods 2023</td><td>Bahawalnagar</td><td>20 Aug 2023 to 23 Aug 2023</td><td>Low (missed)</td></tr>
+<tr><td>Sutlej River floods 2023</td><td>Vihari</td><td>20 Aug 2023 to 23 Aug 2023</td><td>Low (missed)</td></tr>
+<tr><td>Sutlej River floods 2023</td><td>Lodhran</td><td>20 Aug 2023 to 23 Aug 2023</td><td>Low (missed)</td></tr>
+<tr><td>Sutlej River floods 2023</td><td>Bahawalpur</td><td>20 Aug 2023 to 23 Aug 2023</td><td>Low (missed)</td></tr>
+<tr><td>KP spring floods 2024</td><td>Lower Dir</td><td>12 Apr 2024 to 16 Apr 2024</td><td>High</td></tr>
+<tr><td>KP spring floods 2024</td><td>Upper Dir</td><td>12 Apr 2024 to 16 Apr 2024</td><td>High</td></tr>
+<tr><td>KP spring floods 2024</td><td>Swat</td><td>12 Apr 2024 to 16 Apr 2024</td><td>Watch</td></tr>
+<tr><td>KP spring floods 2024</td><td>Charsadda</td><td>12 Apr 2024 to 16 Apr 2024</td><td>High</td></tr>
+<tr><td>KP spring floods 2024</td><td>Nowshera</td><td>12 Apr 2024 to 16 Apr 2024</td><td>Watch</td></tr>
+<tr><td>KP spring floods 2024</td><td>Peshawar</td><td>12 Apr 2024 to 16 Apr 2024</td><td>Watch</td></tr>
+<tr><td>KP spring floods 2024</td><td>Khyber</td><td>12 Apr 2024 to 16 Apr 2024</td><td>High</td></tr>
+<tr><td>Sindh and south Punjab 2024</td><td>Sukkur</td><td>16 Aug 2024 to 18 Aug 2024</td><td>High</td></tr>
+<tr><td>Sindh and south Punjab 2024</td><td>Khairpur</td><td>16 Aug 2024 to 18 Aug 2024</td><td>High</td></tr>
+<tr><td>Sindh and south Punjab 2024</td><td>Jacobabad</td><td>16 Aug 2024 to 18 Aug 2024</td><td>High</td></tr>
+<tr><td>Sindh and south Punjab 2024</td><td>Qambar Shahdadkot</td><td>16 Aug 2024 to 18 Aug 2024</td><td>High</td></tr>
+<tr><td>Sindh and south Punjab 2024</td><td>Rajanpur</td><td>16 Aug 2024 to 18 Aug 2024</td><td>High</td></tr>
+<tr><td>Sindh and south Punjab 2024</td><td>Dera Ghazi Khan</td><td>16 Aug 2024 to 18 Aug 2024</td><td>High</td></tr>
+<tr><td>KP flash floods 2025</td><td>Buner</td><td>14 Aug 2025 to 18 Aug 2025</td><td>Low (missed)</td></tr>
+<tr><td>KP flash floods 2025</td><td>Swat</td><td>14 Aug 2025 to 18 Aug 2025</td><td>Low (missed)</td></tr>
+<tr><td>KP flash floods 2025</td><td>Shangla</td><td>14 Aug 2025 to 18 Aug 2025</td><td>Watch</td></tr>
+<tr><td>KP flash floods 2025</td><td>Bajaur</td><td>14 Aug 2025 to 18 Aug 2025</td><td>Low (missed)</td></tr>
+<tr><td>KP flash floods 2025</td><td>Mansehra</td><td>14 Aug 2025 to 18 Aug 2025</td><td>Watch</td></tr>
+<tr><td>KP flash floods 2025</td><td>Battagram</td><td>14 Aug 2025 to 18 Aug 2025</td><td>Watch</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Sialkot</td><td>25 Aug 2025 to 28 Aug 2025</td><td>High</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Narowal</td><td>25 Aug 2025 to 28 Aug 2025</td><td>High</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Hafizabad</td><td>25 Aug 2025 to 28 Aug 2025</td><td>High</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Sargodha</td><td>25 Aug 2025 to 28 Aug 2025</td><td>High</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Lahore</td><td>25 Aug 2025 to 28 Aug 2025</td><td>High</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Kasur</td><td>25 Aug 2025 to 28 Aug 2025</td><td>Watch</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Okara</td><td>25 Aug 2025 to 28 Aug 2025</td><td>Watch</td></tr>
+<tr><td>Punjab river floods 2025</td><td>Faisalabad</td><td>25 Aug 2025 to 28 Aug 2025</td><td>Watch</td></tr>
+<tr><td>South Punjab Chenab floods 2025</td><td>Multan</td><td>06 Sep 2025 to 09 Sep 2025</td><td>Low (missed)</td></tr>
+<tr><td>South Punjab Chenab floods 2025</td><td>Muzaffargarh</td><td>06 Sep 2025 to 09 Sep 2025</td><td>Watch</td></tr>
+<tr><td>South Punjab Chenab floods 2025</td><td>Jhang</td><td>06 Sep 2025 to 09 Sep 2025</td><td>Watch</td></tr>
+<tr><td>Nasirabad rain floods 2026</td><td>Nasirabad</td><td>24 Jul 2026 to 26 Jul 2026</td><td>Low (missed)</td></tr>
+<tr><td>Nasirabad rain floods 2026</td><td>Jafarabad</td><td>24 Jul 2026 to 26 Jul 2026</td><td>Low (missed)</td></tr>
+<tr><td>Nasirabad rain floods 2026</td><td>Jhal Magsi</td><td>24 Jul 2026 to 26 Jul 2026</td><td>Low (missed)</td></tr>
+<tr><td>Nasirabad rain floods 2026</td><td>Kachhi</td><td>24 Jul 2026 to 26 Jul 2026</td><td>Low (missed)</td></tr>
+</table><h2>Test C: forecasts as issued</h2>
+<table><tr><td>Rain used</td><td>Floods caught</td><td>Also flagged on other dates</td></tr><tr><td>rain that really fell</td><td>26 of 34</td><td>18 of 34</td></tr><tr><td>forecast issued 1 day(s) before</td><td>27 of 34</td><td>13 of 34</td></tr><tr><td>forecast issued 3 day(s) before</td><td>27 of 34</td><td>14 of 34</td></tr></table><p>Other dates are about a month from each flood. Some may have had smaller floods.</p>
+<h2>Test D: river floods</h2><p>Of 19 river-flood cases, rain signals caught 11, river level caught 13, and either one caught 13.</p>
+<h2>Sources of the real floods</h2><ul><li>Sindh rain floods 2020: https://tribune.com.pk/story/2261283/entertainment</li><li>Karachi floods 2020: https://en.wikipedia.org/wiki/2020_Karachi_floods</li><li>Balochistan flash floods 2022: https://tribune.com.pk/story/2368110/entertainment</li><li>Koh-e-Suleman hill torrents 2022: https://reliefweb.int/report/pakistan/rapid-need-assessment-flood-emergency-balochistan-sind-28th-aug-2022</li><li>Sindh super floods 2022: https://pakistan.unfpa.org/sites/default/files/resource-pdf/sitrep_1_monsoon_flood_pakistan_25082022_0.pdf</li><li>Kabul River at Nowshera 2022: https://reliefweb.int/report/pakistan/rapid-need-assessment-flood-emergency-balochistan-sind-28th-aug-2022</li><li>Sutlej River floods 2023: https://www.dawn.com/news/amp/1771449</li><li>KP spring floods 2024: https://reliefweb.int/report/pakistan/pakistan-flash-floods-flash-update-no2-21-april-2024</li><li>Sindh and south Punjab 2024: https://dawn.com/news/amp/1852928</li><li>KP flash floods 2025: https://reliefweb.int/report/pakistan/pakistan-flooding-response-situation-report-1-august-20-2025</li><li>Punjab river floods 2025: https://gip.csu.edu.cn/info/1484/8025.htm</li><li>South Punjab Chenab floods 2025: https://tribune.com.pk/story/2565763/town-evacuated-as-south-punjab-reels-under-floods</li><li>Nasirabad rain floods 2026: https://www.dawn.com/news/amp/2018660</li></ul>
