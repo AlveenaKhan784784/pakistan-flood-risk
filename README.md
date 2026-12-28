@@ -5,7 +5,7 @@
 ### 👉 [Open the live app](https://pakistan-flood-risk-rfuryytjbkrveud5jkkdwl.streamlit.app/)
 
 > ⚠️ **Test version. This is not an official warning.** Always check the
-> [Flood Forecasting Division (FFD)](https://ffd.pmd.gov.pk/) before you act. A **Low** result does not mean there is no danger.
+> [Flood Forecasting Division (FFD)](https://ffd.pmd.gov.pk/) before you act. A **No alert** result does not mean there is no danger.
 
 ## Key results
 
@@ -24,7 +24,9 @@ This app turns it into one colour and one plain sentence for each district.
 ## What the app shows
 
 - **Search box** for districts and towns
-- **5-day risk card:** Low, Watch or High for each day
+- **5-day risk card:** No alert, Snow, Watch or High for each day
+- **English and Urdu:** one tap changes the language. Add `?lang=ur` to the link to open it in Urdu
+- **"Why this result?":** shows which of the three checks found a flood risk
 - **One plain sentence** that explains the risk
 - **Coloured map** of Pakistan
 - **Satellite flood picture** from NASA (optional layer)
@@ -32,7 +34,8 @@ This app turns it into one colour and one plain sentence for each district.
 
 | Colour | Meaning |
 |---|---|
-| 🟢 Low | No flood signs expected |
+| 🟢 No alert | No flood signs expected |
+| 🔵 Snow | Heavy snow, but no flood signs. Roads may close |
 | 🟡 Watch | Stay alert and check the news |
 | 🔴 High | Be ready and follow official advice |
 | ⚪ No data | Data missing, check official warnings |
@@ -55,7 +58,8 @@ flowchart LR
 2. **Flood model.** A logistic regression looks at rain nearby, rain upstream, wet ground, height, drainage and past floods.
 3. **River check.** Forecast flow at 22 river points is compared with yearly flood peaks from 2010-2021.
 
-The highest of the three signals decides the colour. Snow is not counted as flood water.
+The highest of the three signals decides the colour. Snow is not counted as flood water. The app separates rain from snow using the
+forecast rain amount and the temperature. Heavy snow gets its own blue "not a flood" message.
 If data is missing, the app shows grey or a notice.
 
 ### How the model was trained
@@ -154,6 +158,7 @@ python check_apis.py
 |---|---|
 | `app.py` | The screen people see |
 | `flood_core.py` | Gets live data and works out the risk |
+| `texts.py` | All words in the app, in English and Urdu |
 | `data_pack.py` | Districts, rain limits, trained model and river levels |
 | `update_data.py` | Fetches new data and saves the daily forecast |
 | `check_apis.py` | Tests every data link |
@@ -165,11 +170,8 @@ python check_apis.py
 - [ ] Save every daily forecast and compare it with real floods after the 2027 monsoon
 - [ ] Add rain over the Indian side of the Sutlej, Ravi and Chenab
 - [ ] Reduce extra alerts in the monsoon
-- [ ] Add an Urdu version
 
 ## Use and disclaimer
 
 This project is for research, education and public awareness. Please keep it **non-commercial**, because some data
 sources do not allow commercial use. The app comes with no guarantee. Do not use it as the only basis for safety decisions.
-
-

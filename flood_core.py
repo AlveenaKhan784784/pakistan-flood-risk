@@ -39,7 +39,12 @@ def unpack_data():
 unpack_data()
 
 DAYS = 5
-SNOW_BELOW_C = 1.0            # at or below this daily mean temperature it falls as snow
+VERSION = 3                    # results saved by an older app are ignored
+NO_SNOW_ABOVE_C = 6.0         # at or above this daily mean temperature all of it is rain
+SNOW_BELOW_C = 1.0            # at or below this daily mean temperature all of it is snow
+SNOW_DISTRICTS = {"Skardu", "Gilgit", "Astore", "Hunza", "Nagar", "Ghizer", "Ghanche", "Diamer", "Shigar", "Kharmang", "Chitral",
+                  "Upper Dir", "Lower Dir", "Swat", "Kohistan", "Shangla", "Battagram", "Mansehra", "Abbottabad", "Kurram",
+                  "Azad Jammu and Kashmir", "Ziarat"}
 HEAVY_SNOW_MM = 15             # mm of melted water in one day, roughly 15 cm of fresh snow or more
 LEVEL_NAME = {None: "NO DATA", 0: "LOW", 1: "WATCH", 2: "HIGH"}
 
@@ -186,18 +191,35 @@ def _batches(url, rows, extra, size=80):
 
 
 def fetch_open_meteo(points, past_days=2):
-    """For each place: {date: (rain and melted snow in mm, mean temperature in C)}."""
-    js = _batches(OPEN_METEO, points, dict(daily="precipitation_sum,temperature_2m_mean", timezone="Asia/Karachi",
-                                           past_days=past_days, forecast_days=DAYS))
-    return [{d: (v, t) for d, v, t in zip(j["daily"]["time"], j["daily"]["precipitation_sum"],
-                                          j["daily"]["temperature_2m_mean"]) if v is not None} for j in js]
+    """For each place: {date: (rain and melted snow in mm, part of it that is liquid rain, 0 to 1)}."""
+    js = _batches(OPEN_METEO, points, dict(daily="precipitation_sum,rain_sum,showers_sum,temperature_2m_mean",
+                                           timezone="Asia/Karachi", past_days=past_days, forecast_days=DAYS))
+    out = []
+    for j in js:
+        q = j["daily"]
+        out.append({d: (v, liquid_part(v, a, b, t)) for d, v, a, b, t in zip(
+            q["time"], q["precipitation_sum"], q["rain_sum"], q["showers_sum"], q["temperature_2m_mean"]) if v is not None})
+    return out
 
 
-def split_snow(total, temp):
+def liquid_part(total, rain, showers, temp):
+    """How much of the water falls as rain and not as snow. Two checks are made and the snowier one is used:
+    the forecast's own rain and shower amounts, and the mean temperature (1 C or less = snow, 3 C or more = rain)."""
+    if temp is not None and temp >= NO_SNOW_ABOVE_C:
+        return 1.0                # too warm for snow, so a gap in the snow data can never hide a real flood
+    parts = []
+    if temp is not None:
+        parts.append(min(max((temp - SNOW_BELOW_C) / 2, 0.0), 1.0))
+    if total >= 0.5 and rain is not None and showers is not None:
+        parts.append(min((rain + showers) / total, 1.0))
+    return min(parts) if parts else None
+
+
+def split_snow(total, liquid):
     """Snow does not run off as flood water, so it is counted separately. Returns (rain, snow)."""
     if total is None:
         return None, None
-    return (0.0, total) if temp is not None and temp <= SNOW_BELOW_C else (total, 0.0)
+    return (total, 0.0) if liquid is None else (total * liquid, total * (1 - liquid))
 
 
 def fetch_rivers(rivers):
@@ -270,41 +292,34 @@ def river_level(flow, r):
     return 2 if flow >= float(r["high_flow"]) else 1 if flow >= float(r["watch_flow"]) else 0
 
 
-def day_name(iso, today):
-    d = datetime.fromisoformat(iso).date()
-    return {0: "today", 1: "tomorrow"}.get((d - today).days, "on " + d.strftime("%A"))
-
-
-def sentence(d, today):
+def explain(d):
+    """What to tell people, as a code that texts.py turns into English or Urdu."""
     lv, days = d["level"], d["days"]
     if lv is None:
-        return "We could not get enough data for this district, so please check the official warnings."
-    snowy = [x for x in days if (x.get("snow") or 0) >= HEAVY_SNOW_MM]
-    if lv == 0 and snowy:
-        return (f"Heavy snow is likely {day_name(snowy[0]['date'], today)}. It is not a flood, but roads may close "
-                "and avalanches are possible, so check the official warnings.")
+        return dict(code="none")
     if lv == 0:
-        return "No flood signs are expected in the next 5 days, so the flood risk looks low."
-    first = next(x for x in days if x["level"] == lv)
-    when = day_name(first["date"], today)
-    if first["river_level"] == lv:
-        how = "unusually high" if lv == 2 else "higher than normal"
-        end = "so people near the river should be ready to move." if lv == 2 else "so stay alert if you live near it."
-        return f"The river ({first['river']}) may be {how} {when}, {end}"
-    if first["rain"] is not None and first["rain"] >= first["high_day" if lv == 2 else "watch_day"]:
-        if lv == 2:
-            return f"Very heavy rain (about {first['rain']:.0f} mm) is expected {when}, so low areas and streams may flood."
-        return f"Heavy rain (about {first['rain']:.0f} mm) is expected {when}, so water may collect in low areas."
-    if first["rain_level"] == lv and days.index(first) == 0 and first["rain"] is not None \
-            and first["rain3"] is not None and first["rain"] < first["rain3"] / 3:
-        return (f"Heavy rain has already fallen (about {first['rain3']:.0f} mm in 3 days), "
-                + ("so low areas and streams may be flooded." if lv == 2 else "so water may still be standing in low areas."))
-    if first["rain_level"] != lv:
-        return (f"Rain nearby and upstream is adding up {when}, "
-                + ("so flooding is likely enough that you should be ready." if lv == 2 else
-                   "so flooding is possible. Stay alert, even if little rain falls where you are."))
-    return (f"Several days of rain will add up by {when.replace('on ', '')} (about {first['rain3']:.0f} mm in 3 days), "
-            + ("so low areas and streams may flood." if lv == 2 else "so water may collect in low areas."))
+        snowy = next((x for x in days if (x["snow"] or 0) >= HEAVY_SNOW_MM), None)
+        return dict(code="snow", date=snowy["date"]) if snowy else dict(code="low")
+    x = next(x for x in days if x["level"] == lv)
+    day, three = x["rain"], x["rain3"]
+    if x["river_level"] == lv:
+        return dict(code=f"river{lv}", date=x["date"], river=x["river"])
+    if x["rain_level"] != lv:
+        return dict(code=f"model{lv}", date=x["date"])
+    if day >= x["high_day" if lv == 2 else "watch_day"]:
+        return dict(code=f"rain{lv}", date=x["date"], mm=round(day))
+    if x is days[0] and day < three / 3:
+        return dict(code=f"fell{lv}", date=x["date"], mm=round(three))
+    return dict(code=f"sum{lv}", date=x["date"], mm=round(three))
+
+
+def state(level, snow):
+    """none, low, snow, watch or high. Snow alone is never shown as a flood alert."""
+    if level is None:
+        return "none"
+    if level == 0:
+        return "snow" if (snow or 0) >= HEAVY_SNOW_MM else "low"
+    return "high" if level == 2 else "watch"
 
 
 def wait_then(seconds, fn):
@@ -351,8 +366,8 @@ def build(now=None):
         rain = {}
         for i, c in enumerate(cells):
             n = nasa[len(points) + i] if nasa else {}
-            rain[c["cell"]] = {d: split_snow((v + n[d]) / 2 if d in dates and d in n else v, t)[0]
-                               for d, (v, t) in past[i].items()}
+            rain[c["cell"]] = {d: split_snow((v + n[d]) / 2 if d in dates and d in n else v, part)[0]
+                               for d, (v, part) in past[i].items()}
         scores = {d: model_scores(model, rain, d) for d in dates}
 
     places = {}
@@ -360,6 +375,9 @@ def build(now=None):
         n, o = (nasa[i] if nasa else {}), (om[i] if om else {})
         amount = {d: higher(n.get(d), o[d][0] if d in o else None) for d in dates}      # careful side: higher one
         parts = {d: split_snow(amount[d], o[d][1] if d in o else None) for d in dates}
+        if om is None and today.month in (11, 12, 1, 2, 3) and p["district"] in SNOW_DISTRICTS:
+            # NASA's amount alone cannot tell rain from snow, so no result is better than a false flood alert
+            parts = {d: (None, None) for d in dates}
         rain, snow = {d: x[0] for d, x in parts.items()}, {d: x[1] for d, x in parts.items()}
         before = {d: split_snow(*o[d])[0] for d in o if d < dates[0]}
         rows = []
@@ -396,6 +414,7 @@ def build(now=None):
             lv = higher(higher(best["rain_level"], best["river_level"]), best["model_level"])
             # never show green for a day whose rain forecast is missing
             best["level"] = None if best["rain_level"] is None and not lv else lv
+            best["state"] = state(best["level"], best["snow"])
             days.append(best)
         lvls = [x["level"] for x in days]
         top = higher(max([v for v in lvls if v is not None], default=None), None)
@@ -406,9 +425,10 @@ def build(now=None):
                    model_checked=all(x["model_level"] is not None for x in days),
                    river_checked=(any(x["river_level"] is not None for x in days) if name in need_river else None),
                    past_checked=int(p0["past_checked"]), past_flooded=int(p0["past_flooded"]))
-        rec["sentence"] = sentence(rec, today)
+        rec["msg"] = explain(rec)
+        rec["state"] = state(top, max((x["snow"] or 0) for x in days))
         out[name] = rec
-    return dict(updated=now.astimezone(timezone.utc).isoformat(timespec="seconds"), dates=dates,
+    return dict(version=VERSION, updated=now.astimezone(timezone.utc).isoformat(timespec="seconds"), dates=dates,
                 status=status, districts=out)
 
 
@@ -422,7 +442,7 @@ def save(res):
 def load():
     try:
         res = json.loads(LATEST.read_text(encoding="utf-8"))
-        return res if len(res["districts"]) == len({p["district"] for p in read_csv("points.csv")}) else None
+        return res if res.get("version") == VERSION and len(res["districts"]) == len({p["district"] for p in read_csv("points.csv")}) else None
     except (OSError, ValueError, KeyError):
         return None
 
